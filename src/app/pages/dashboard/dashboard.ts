@@ -6,12 +6,14 @@ import { RadarView } from '../../components/radar-view/radar-view';
 import { Filters } from '../../components/filters/filters';
 import { TableView } from '../../components/table-view/table-view';
 import { CoverageView } from '../../components/coverage-view/coverage-view';
+import { HeatmapView } from '../../components/heatmap-view/heatmap-view';
+import { MetricSummaryView } from '../../components/metric-summary-view/metric-summary-view';
 import { Metric, METRICS, Result } from '../../models/result.model';
 import { FULL_INTEGRATION_RESULTS_URL, ResultsService } from '../../services/results/results';
 import { buildConfigColors, compareChunks, compareVariants, parseStrategy, variantOf } from '../../utils/chart-colors';
 
 @Component({
-  imports: [MatCardModule, Filters, BarView, RadarView, TableView, CoverageView],
+  imports: [MatCardModule, Filters, BarView, RadarView, TableView, CoverageView, HeatmapView, MetricSummaryView],
   selector: 'app-dashboard',
   styleUrls: ['./dashboard.scss'],
   templateUrl: './dashboard.html',
@@ -19,7 +21,7 @@ import { buildConfigColors, compareChunks, compareVariants, parseStrategy, varia
 export class Dashboard implements OnInit {
 
   readonly results = signal<Result[]>([]);
-  readonly viewMode = signal<'table' | 'bar' | 'radar' | 'coverage'>('bar');
+  readonly viewMode = signal<'table' | 'bar' | 'radar' | 'coverage' | 'heatmap' | 'summary'>('bar');
   // Tabs stay stable even when the config filters exclude everything.
   readonly radarCaseStudies = computed(() => [...new Set(this.results().map(result => result.caseStudy))]);
 

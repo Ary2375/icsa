@@ -1,0 +1,22 @@
+<div class="summary-page">
+  <header class="page-heading">
+    <p class="eyebrow">Evaluation</p>
+    <h1 id="summary-title">General summary</h1>
+    <p class="intro-copy">Compare metric distributions across repositories, behavioral-model configurations and reference methods.</p>
+  </header>
+
+  <section class="layout" aria-labelledby="summary-title">
+    <app-filters
+      [results]="results()"
+      [(selectedConfigs)]="selectedConfigs"
+      [(selectedMetrics)]="selectedMetrics">
+    </app-filters>
+    <main>
+      <app-general-summary-view
+        [results]="filteredResults()"
+        [caseStudies]="caseStudies()"
+        [metrics]="selectedMetrics()">
+      </app-general-summary-view>
+    </main>
+  </section>
+</div>

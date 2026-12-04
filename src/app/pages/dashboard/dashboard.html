@@ -20,6 +20,8 @@
                 <button type="button" class="mode-button" [attr.aria-pressed]="viewMode() === 'bar'" (click)="viewMode.set('bar')">Bar</button>
                 <button type="button" class="mode-button" [attr.aria-pressed]="viewMode() === 'radar'" (click)="viewMode.set('radar')">Radar</button>
                 <button type="button" class="mode-button" [attr.aria-pressed]="viewMode() === 'coverage'" (click)="viewMode.set('coverage')">Coverage</button>
+                <button type="button" class="mode-button" [attr.aria-pressed]="viewMode() === 'heatmap'" (click)="viewMode.set('heatmap')">Heatmap</button>
+                <button type="button" class="mode-button" [attr.aria-pressed]="viewMode() === 'summary'" (click)="viewMode.set('summary')">Metric summary</button>
             </div>
 
             @if (radarCaseStudies().length) {
@@ -30,14 +32,14 @@
                 </div>
             }
 
-            @if (fullIntegrationResults().length) {
+            @if (viewMode() !== 'heatmap' && fullIntegrationResults().length) {
                 <label class="full-toggle">
                     <input type="checkbox" [checked]="includeFull()" (change)="includeFull.set($any($event.target).checked)">
                     Include full integration test results
                 </label>
             }
 
-            @if (viewMode() !== 'table' && (legendGroups().length || referenceTools().length)) {
+            @if (viewMode() !== 'table' && viewMode() !== 'heatmap' && viewMode() !== 'summary' && (legendGroups().length || referenceTools().length)) {
                 <details class="shared-legend" open>
                     <summary>Legend (color = LLM variant, shade = chunk size; grey bands in bar charts = baselines and state-of-the-art references)</summary>
                     <div class="legend-groups">
@@ -69,6 +71,50 @@
             }
 
             @switch (viewMode()) {
+                @case ('summary') {
+                    @if (barModels().length) {
+                        <div class="view-switch" role="group" aria-label="LLM model">
+                            @for (model of barModels(); track model.tool) {
+                                <button type="button" class="mode-button" [attr.aria-pressed]="activeBarModel() === model.tool" (click)="selectedBarModel.set(model.tool)">{{ model.label }}</button>
+                            }
+                        </div>
+                    }
+                    <p class="summary-intro">Each diagram summarizes absolute metric values across the selected chunk sizes and AI/CONCAT aggregations for the selected repository and LLM. The line shows min–max; the dot is the median. Each available experiment has equal weight. Diamonds show individual state-of-the-art and Ground Truth reference values.</p>
+                    @if (!barResults().length) {
+                        <p>No results for the selected filters.</p>
+                    } @else {
+                        <div class="charts-grid">
+                            @for (metric of selectedMetrics(); track metric) {
+                                <mat-card class="chart-card">
+                                    <app-metric-summary-view
+                                        [results]="barResults()"
+                                        [fullResults]="shownBarFull()"
+                                        [includeFull]="includeFull()"
+                                        [metric]="metric">
+                                    </app-metric-summary-view>
+                                </mat-card>
+                            } @empty {
+                                <p>Select at least one metric.</p>
+                            }
+                        </div>
+                    }
+                }
+                @case ('heatmap') {
+                    @if (barModels().length) {
+                        <div class="view-switch" role="group" aria-label="LLM model">
+                            @for (model of barModels(); track model.tool) {
+                                <button type="button" class="mode-button" [attr.aria-pressed]="activeBarModel() === model.tool" (click)="selectedBarModel.set(model.tool)">{{ model.label }}</button>
+                            }
+                        </div>
+                    }
+                    <app-heatmap-view
+                        [results]="results()"
+                        [selectedConfigs]="selectedConfigs()"
+                        [metrics]="selectedMetrics()"
+                        [caseStudy]="activeRepository()"
+                        [tool]="activeBarModel()">
+                    </app-heatmap-view>
+                }
                 @case ('coverage') {
                     <div class="charts-grid">
                         @if (!repositoryResults().length) {

@@ -26,10 +26,11 @@ describe('Navbar', () => {
     expect(link?.textContent).toContain('Comparator');
   });
 
-  it('lists the sections in order: Results, Comparator, Methodology, Artifacts', () => {
+  it('lists the sections in order, including General summary', () => {
     const labels = [...fixture.nativeElement.querySelectorAll('nav a')].map((a) =>
       (a as HTMLElement).textContent!.trim(),
     );
-    expect(labels).toEqual(['Results', 'Comparator', 'Methodology', 'Artifacts']);
+    expect(labels).toEqual(['Results', 'General summary', 'Comparator', 'Methodology', 'Artifacts']);
+    expect(fixture.nativeElement.querySelector('a[href="/general-summary"]')).toBeTruthy();
   });
 });

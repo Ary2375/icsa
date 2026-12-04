@@ -12,6 +12,7 @@
 app-methodology,
 app-artifacts,
 app-dashboard,
+app-general-summary,
 app-comparator {
   display: block;
   min-height: 0;
@@ -49,6 +50,7 @@ app-root > router-outlet {
 app-methodology .methodology-page,
 app-artifacts .artifacts-page,
 app-dashboard .dashboard-container,
+app-general-summary .summary-page,
 app-comparator .comparator-page {
   max-width: var(--project-content-width);
   margin-inline: auto;
@@ -58,6 +60,7 @@ app-comparator .comparator-page {
 app-methodology .intro,
 app-artifacts .page-heading,
 app-dashboard .page-heading,
+app-general-summary .page-heading,
 app-comparator .page-heading {
   padding-bottom: 3.2rem;
 }
@@ -65,6 +68,7 @@ app-comparator .page-heading {
 app-methodology .eyebrow,
 app-artifacts .eyebrow,
 app-dashboard .eyebrow,
+app-general-summary .eyebrow,
 app-comparator .eyebrow {
   margin: 0 0 0.7rem;
   color: var(--project-accent);
@@ -93,6 +97,10 @@ app-dashboard h1,
 app-dashboard h2,
 app-dashboard h3,
 app-dashboard p,
+app-general-summary h1,
+app-general-summary h2,
+app-general-summary h3,
+app-general-summary p,
 app-comparator h1,
 app-comparator h2,
 app-comparator h3,
@@ -106,6 +114,8 @@ app-artifacts h1,
 app-artifacts h2,
 app-dashboard h1,
 app-dashboard h2,
+app-general-summary h1,
+app-general-summary h2,
 app-comparator h1,
 app-comparator h2 {
   font-family: Georgia, 'Times New Roman', serif;
@@ -115,6 +125,7 @@ app-comparator h2 {
 app-methodology .intro h1,
 app-artifacts .page-heading h1,
 app-dashboard .page-heading h1,
+app-general-summary .page-heading h1,
 app-comparator .page-heading h1 {
   margin: 0 0 1.2rem;
   font-size: 4rem;
@@ -124,6 +135,7 @@ app-comparator .page-heading h1 {
 app-methodology .intro-copy,
 app-artifacts .page-heading .intro-copy,
 app-dashboard .page-heading .intro-copy,
+app-general-summary .page-heading .intro-copy,
 app-comparator .page-heading .intro-copy {
   max-width: none;
   margin: 0;
@@ -140,6 +152,7 @@ app-methodology .references,
 app-artifacts .available-section,
 app-artifacts .repository-section,
 app-dashboard .dashboard-content,
+app-general-summary .layout,
 app-comparator .comparator-section {
   padding-block: 2.5rem;
   border-top: 1px solid var(--project-rule);
@@ -198,6 +211,7 @@ app-comparator .section-heading > p {
   app-methodology .methodology-page,
   app-artifacts .artifacts-page,
   app-dashboard .dashboard-container,
+  app-general-summary .summary-page,
   app-comparator .comparator-page {
     padding-inline: 1.1rem;
   }
@@ -205,6 +219,7 @@ app-comparator .section-heading > p {
   app-methodology .intro,
   app-artifacts .page-heading,
   app-dashboard .page-heading,
+  app-general-summary .page-heading,
   app-comparator .page-heading {
     padding-bottom: 3rem;
   }
@@ -212,6 +227,7 @@ app-comparator .section-heading > p {
   app-methodology .intro h1,
   app-artifacts .page-heading h1,
   app-dashboard .page-heading h1,
+  app-general-summary .page-heading h1,
   app-comparator .page-heading h1 {
     font-size: 3rem;
   }

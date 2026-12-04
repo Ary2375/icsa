@@ -1,0 +1,65 @@
+<section [attr.aria-label]="metric() + ' distribution by configuration'">
+  <h2>{{ metric() }}</h2>
+  <p>Line: minimum to maximum. Dot: median. n: available chunk and aggregation results.</p>
+  <p>Diamond: individual state-of-the-art or Ground Truth reference value.</p>
+  @if (includeFull()) {
+    <p>Standard and full integration test results are summarized separately; they may cover different combinations.</p>
+  }
+  @if (rows().length || references().length) {
+    <div class="chart-scroll" tabindex="0" role="region" [attr.aria-label]="metric() + ' distribution chart'">
+      <div class="chart">
+        <div class="axis">
+          <span>Configuration</span>
+          <div class="axis-labels"><span>{{ domain().min | number:'1.0-2' }}</span><span>{{ domain().max | number:'1.0-2' }}</span></div>
+          <span>Min / Median / Max · n</span>
+        </div>
+        @for (row of rows(); track row.variant) {
+          @for (run of includeFull() ? ['standard', 'full'] : ['standard']; track run) {
+            @let distribution = run === 'standard' ? row.standard : row.full;
+            @let missing = run === 'standard' ? row.standardMissing : row.fullMissing;
+            <div class="chart-row">
+              <div class="row-label">
+                <strong>{{ row.label }}</strong>
+                @if (includeFull()) { <span>{{ run === 'standard' ? 'Standard' : 'Full integration test' }}</span> }
+              </div>
+              <div class="plot" aria-hidden="true">
+                @if (distribution) {
+                  <span class="range" [class.full]="run === 'full'" [style.left.%]="position(distribution.min)" [style.width.%]="position(distribution.max) - position(distribution.min)"></span>
+                  <span class="endpoint" [class.full]="run === 'full'" [style.left.%]="position(distribution.min)"></span>
+                  <span class="endpoint" [class.full]="run === 'full'" [style.left.%]="position(distribution.max)"></span>
+                  <span class="median" [class.full]="run === 'full'" [style.left.%]="position(distribution.median)"></span>
+                }
+              </div>
+              <div class="values">
+                @if (distribution) {
+                  {{ distribution.min | number:'1.0-2' }} / {{ distribution.median | number:'1.0-2' }} / {{ distribution.max | number:'1.0-2' }} · {{ distribution.count }}
+                } @else {
+                  N/A
+                }
+                @if (missing) { <span class="missing">({{ missing }} missing metric {{ missing === 1 ? 'value' : 'values' }})</span> }
+              </div>
+            </div>
+          }
+        }
+        @for (reference of references(); track reference.key) {
+          <div class="chart-row reference-row">
+            <div class="row-label">
+              <strong>{{ reference.label }}</strong>
+              <span>Reference</span>
+            </div>
+            <div class="plot" aria-hidden="true">
+              @if (reference.value !== null) {
+                <span class="reference-marker" [style.left.%]="position(reference.value)"></span>
+              }
+            </div>
+            <div class="values">
+              @if (reference.value !== null) { {{ reference.value | number:'1.0-2' }} } @else { N/A }
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  } @else {
+    <p>No LLM configurations or references for the selected filters.</p>
+  }
+</section>

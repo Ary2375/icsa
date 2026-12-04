@@ -1,0 +1,132 @@
+:host {
+  display: block;
+  min-width: 0;
+  color: var(--color-ink);
+}
+
+h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.15rem;
+}
+
+p {
+  color: var(--color-body);
+  font-size: 0.85rem;
+}
+
+.scale {
+  max-width: 32rem;
+  color: var(--color-body);
+}
+
+.comparison-control {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+}
+
+.comparison-control select {
+  max-width: 100%;
+  padding: 0.4rem;
+  font: inherit;
+}
+
+.scale-bar {
+  height: 1.2rem;
+  border: 1px solid #aeb8c2;
+  border-radius: 2px;
+}
+
+.scale-labels {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.25rem;
+  margin-top: 0.25rem;
+  font-size: 0.75rem;
+}
+
+.scale p {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.swatch {
+  width: 1rem;
+  height: 1rem;
+  border: 1px solid #aeb8c2;
+  border-radius: 2px;
+}
+
+.missing { background: #e8ebee; }
+
+.chart {
+  margin-top: 1rem;
+  padding: 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+  background: var(--color-surface);
+}
+
+h3, h4 {
+  margin: 0 0 0.6rem;
+}
+
+.family {
+  padding-top: 0.8rem;
+  border-top: 1px solid var(--color-border);
+}
+
+.family + .family {
+  margin-top: 1rem;
+}
+
+.table-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 2px;
+  font-size: 0.76rem;
+}
+
+caption {
+  text-align: left;
+  margin-bottom: 0.4rem;
+  color: var(--color-body);
+}
+
+th, td {
+  padding: 0.5rem;
+  text-align: center;
+}
+
+th {
+  white-space: nowrap;
+}
+
+th[scope='row'] {
+  text-align: left;
+}
+
+th:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: var(--color-surface);
+}
+
+td {
+  min-width: 3.5rem;
+  color: #17212b;
+  font-variant-numeric: tabular-nums;
+}
+
+.note {
+  font-size: 0.78rem;
+}

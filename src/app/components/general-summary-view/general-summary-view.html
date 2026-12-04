@@ -1,0 +1,86 @@
+<section aria-label="Summary charts">
+  <p>Each bar shows the median; the line shows the minimum and maximum. Values are absolute, not differences. LLM results combine the selected models, chunks and AI/CONCAT aggregations, with equal weight per experiment.</p>
+  <p>State of the art is the median of selected reference configurations, excluding Ground Truth. Each MONO2MICRO strategy counts separately. Only standard results are included. Filters apply independently to all four series.</p>
+  <ul class="legend" aria-label="Series legend">
+    @for (item of series; track item.key) {
+      <li><span class="swatch" [class]="item.key" aria-hidden="true"></span>{{ item.label }}</li>
+    }
+  </ul>
+  @if (!metrics().length) {
+    <p>Select at least one metric.</p>
+  } @else {
+    @for (group of groups(); track group.key) {
+      <section class="variant-group">
+        <h3>{{ group.label }}</h3>
+        <div class="charts">
+          @for (chart of group.charts; track chart.metric) {
+            <article class="chart">
+              <h4>{{ chart.metric }}</h4>
+              <div class="plot-scroll" tabindex="0" role="region" [attr.aria-label]="group.label + ' ' + chart.metric + ' chart'">
+                <div class="plot-layout">
+                  <div class="axis" aria-hidden="true">
+                    <span>{{ chart.max | number:'1.0-2' }}</span>
+                    <span>{{ chart.min | number:'1.0-2' }}</span>
+                  </div>
+                  <div class="repositories">
+                    @for (repo of chart.repositories; track repo.name) {
+                      <div class="repository">
+                        <div class="plot">
+                          <span class="zero-line" [style.bottom.%]="position(chart, 0)"></span>
+                          @for (item of repo.series; track item.key) {
+                            <div class="slot">
+                              @if (item.distribution; as d) {
+                                <span class="bar" [class]="item.key"
+                                  [style.bottom.%]="position(chart, d.median < 0 ? d.median : 0)"
+                                  [style.height.%]="position(chart, d.median < 0 ? 0 : d.median) - position(chart, d.median < 0 ? d.median : 0)"
+                                  [attr.title]="item.label + ': median ' + d.median + ', min ' + d.min + ', max ' + d.max + ', n=' + d.count"></span>
+                                <span class="whisker"
+                                  [style.bottom.%]="position(chart, d.min)"
+                                  [style.height.%]="position(chart, d.max) - position(chart, d.min)"></span>
+                                <span class="cap" [style.bottom.%]="position(chart, d.min)"></span>
+                                <span class="cap" [style.bottom.%]="position(chart, d.max)"></span>
+                              } @else {
+                                <span class="missing" [style.bottom.%]="position(chart, 0)" [attr.title]="item.label + ': N/A'">×</span>
+                              }
+                            </div>
+                          }
+                        </div>
+                        <div class="repo-label">{{ repo.name }}</div>
+                      </div>
+                    }
+                  </div>
+                </div>
+              </div>
+              <details>
+                <summary>Values and sample counts</summary>
+                <div class="table-scroll">
+                  <table>
+                    <thead><tr><th>Repository</th><th>Series</th><th>Min</th><th>Median</th><th>Max</th><th>n</th><th>Missing values</th></tr></thead>
+                    <tbody>
+                      @for (repo of chart.repositories; track repo.name) {
+                        @for (item of repo.series; track item.key) {
+                          <tr>
+                            <th scope="row">{{ repo.name }}</th><td>{{ item.label }}</td>
+                            @if (item.distribution; as d) {
+                              <td>{{ d.min | number:'1.0-2' }}</td><td>{{ d.median | number:'1.0-2' }}</td><td>{{ d.max | number:'1.0-2' }}</td><td>{{ d.count }}</td>
+                            } @else {
+                              <td>N/A</td><td>N/A</td><td>N/A</td><td>0</td>
+                            }
+                            <td>{{ item.missing }}</td>
+                          </tr>
+                        }
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              </details>
+            </article>
+          }
+        </div>
+      </section>
+    } @empty {
+      <p>No GFSM, DFG, Inductive Miner, Split Miner or All configurations for the selected filters.</p>
+    }
+  }
+  <p>× and N/A indicate no available values. Missing or non-numeric metrics are excluded from the statistics and counted in the table.</p>
+</section>
