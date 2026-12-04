@@ -7,15 +7,21 @@ export interface MetricDistribution {
   count: number;
 }
 
-export function metricDistribution(results: Result[], metric: Metric): MetricDistribution | null {
+export function median(values: number[]): number | null {
+  const sorted = values.filter(Number.isFinite).sort((a, b) => a - b);
+  if (!sorted.length) return null;
+  const middle = Math.floor(sorted.length / 2);
+  return sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
+}
+
+export function metricDistribution(results: Result[], metric: Metric | 'observedEntitiesPercent'): MetricDistribution | null {
   const values = results.map(result => result[metric])
-    .filter(value => typeof value === 'number' && Number.isFinite(value))
+    .filter((value): value is number => typeof value === 'number' && Number.isFinite(value))
     .sort((a, b) => a - b);
   if (!values.length) return null;
-  const middle = Math.floor(values.length / 2);
   return {
     min: values[0],
-    median: values.length % 2 ? values[middle] : (values[middle - 1] + values[middle]) / 2,
+    median: median(values)!,
     max: values[values.length - 1],
     count: values.length,
   };

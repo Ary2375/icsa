@@ -1,8 +1,9 @@
 import { DecimalPipe, UpperCasePipe } from '@angular/common';
 import { Component, computed, input, signal } from '@angular/core';
 import { Metric, Result } from '../../models/result.model';
-import { compareChunks } from '../../utils/chart-colors';
+import { compareChunks, deltaColor } from '../../utils/chart-colors';
 import { parseThesisStrategy } from '../../utils/experiment-selection';
+import { metricDistribution } from '../../utils/metric-distribution';
 
 const VARIANTS = [
   { key: 'gfsm', label: 'GFSM' },
@@ -40,6 +41,8 @@ export class HeatmapView {
   readonly selectedConfigs = input<string[]>([]);
   readonly metrics = input<Metric[]>([]);
   readonly caseStudy = input('');
+  readonly caseStudies = input<string[]>([]);
+  readonly summary = input(false);
   readonly tool = input('');
   readonly comparisonKey = signal('baseline');
   readonly comparisonOptions = computed(() => {
@@ -51,7 +54,7 @@ export class HeatmapView {
       .sort((a, b) => a.label.localeCompare(b.label));
   });
   readonly comparisonLabel = computed(() => this.comparisonKey() === 'baseline'
-    ? 'matching baseline'
+    ? (this.summary() ? 'baseline median' : 'matching baseline')
     : this.comparisonOptions().find(option => option.value === this.comparisonKey())?.label ?? this.comparisonKey());
   readonly selectedReference = computed(() => this.results().find(result =>
     result.comparisonGroup === 'literature' &&
@@ -96,21 +99,64 @@ export class HeatmapView {
     });
   });
 
+  readonly summaryCharts = computed(() => {
+    const results = this.results();
+    const selected = new Set(this.selectedConfigs());
+    return this.caseStudies().map(caseStudy => {
+      const repository = results.filter(result => result.caseStudy === caseStudy);
+      const baselines = repository.filter(result =>
+        result.comparisonGroup === 'llm' && selected.has(result.configKey) &&
+        parseThesisStrategy(result.strategy)?.variant === '');
+      const reference = repository.find(result =>
+        result.comparisonGroup === 'literature' && result.configKey === this.comparisonKey());
+      const groups = new Map<string, Result[]>();
+      for (const result of repository) {
+        if (result.comparisonGroup !== 'llm' || !selected.has(result.configKey)) continue;
+        const parsed = parseThesisStrategy(result.strategy);
+        if (!parsed || !VARIANTS.some(variant => variant.key === parsed.variant)) continue;
+        const group = groups.get(parsed.variant) ?? [];
+        group.push(result);
+        groups.set(parsed.variant, group);
+      }
+      const rows = VARIANTS.filter(variant => groups.has(variant.key)).map(variant => ({
+        key: variant.key,
+        label: variant.label,
+        cells: this.metrics().map(metric => {
+          const distribution = metricDistribution(groups.get(variant.key)!, metric);
+          const comparison = metricDistribution(
+            this.comparisonKey() === 'baseline' ? baselines : reference ? [reference] : [],
+            metric,
+          );
+          return {
+            metric,
+            delta: distribution && comparison ? distribution.median - comparison.median : null,
+            median: distribution?.median ?? null,
+            referenceMedian: comparison?.median ?? null,
+            count: distribution?.count ?? 0,
+            referenceCount: comparison?.count ?? 0,
+          };
+        }),
+      }));
+      return { caseStudy, rows, referenceAvailable: !!reference };
+    });
+  });
+
   private delta(result: Result | undefined, comparison: Result | undefined, metric: Metric): number | null {
+    const difference = this.rawDelta(result, comparison, metric);
+    if (difference === null) return null;
+    const rounded = Math.round(difference * 10) / 10;
+    return rounded === 0 ? 0 : rounded;
+  }
+
+  private rawDelta(result: Result | undefined, comparison: Result | undefined, metric: Metric): number | null {
     const value = result?.[metric];
     const reference = comparison?.[metric];
     if (typeof value !== 'number' || !Number.isFinite(value) ||
         typeof reference !== 'number' || !Number.isFinite(reference)) return null;
-    const rounded = Math.round((value - reference) * 10) / 10;
-    return rounded === 0 ? 0 : rounded;
+    return value - reference;
   }
 
   color(delta: number | null): string {
-    if (delta === null) return '#e8ebee';
-    const strength = Math.pow(Math.min(Math.abs(delta) / 100, 1), 0.25);
-    const lightness = 97 - strength * 40;
-    return delta < 0
-      ? `hsl(28, ${100 * strength}%, ${lightness}%)`
-      : `hsl(211, ${100 * strength}%, ${lightness}%)`;
+    return deltaColor(delta);
   }
 }

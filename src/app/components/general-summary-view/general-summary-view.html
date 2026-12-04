@@ -1,14 +1,51 @@
-<section aria-label="Summary charts">
-  <p>Each bar shows the median; the line shows the minimum and maximum. Values are absolute, not differences. LLM results combine the selected models, chunks and AI/CONCAT aggregations, with equal weight per experiment.</p>
-  <p>State of the art is the median of selected reference configurations, excluding Ground Truth. Each MONO2MICRO strategy counts separately. Only standard results are included. Filters apply independently to all four series.</p>
+<section [attr.aria-label]="only() ? 'Behavioral-only charts' : 'Summary charts'">
+  @if (only()) {
+    <h2>Behavioral-only</h2>
+  }
   <ul class="legend" aria-label="Series legend">
-    @for (item of series; track item.key) {
+    @for (item of series(); track item.key) {
       <li><span class="swatch" [class]="item.key" aria-hidden="true"></span>{{ item.label }}</li>
     }
   </ul>
+  @if (only() && groups().length) {
+    <app-only-coverage-view [results]="results()" [caseStudies]="caseStudies()" [metrics]="metrics()" [models]="groups()"></app-only-coverage-view>
+  }
   @if (!metrics().length) {
-    <p>Select at least one metric.</p>
+    <p role="status">Select at least one metric.</p>
   } @else {
+    @if (only() && groups().length) {
+      <section class="only-heatmaps" aria-label="Only heatmaps">
+        <h3>Heatmap</h3>
+        <div class="delta-scale" aria-label="Orange: minus 100 or lower; neutral: zero; blue: plus 100 or higher; grey: N/A">
+          <div class="scale-bar" [style.background]="scaleGradient" aria-hidden="true"></div>
+          <div class="scale-labels"><span>Negative</span><span>No change</span><span>Positive</span><span>N/A (grey)</span></div>
+        </div>
+        @for (heatmap of onlyHeatmaps(); track heatmap.name) {
+          <article class="only-heatmap">
+            <h4>{{ heatmap.name }}</h4>
+            <div class="table-scroll" tabindex="0" role="region" [attr.aria-label]="heatmap.name + ' only heatmap'">
+              <table>
+                <thead><tr><th scope="col">Variant</th>@for (metric of metrics(); track metric) { <th scope="col">{{ metric }}</th> }</tr></thead>
+                <tbody>
+                  @for (row of heatmap.rows; track row.key) {
+                    <tr>
+                      <th scope="row">{{ row.label }}</th>
+                      @for (cell of row.cells; track cell.metric) {
+                        <td [style.background-color]="color(cell.delta)"
+                          [attr.title]="'Only median: ' + (cell.only ? (cell.only.median | number:'1.1-2') : 'N/A') + ' (n=' + (cell.only?.count ?? 0) + ', missing=' + cell.onlyMissing + '); static + matching model median: ' + (cell.matching ? (cell.matching.median | number:'1.1-2') : 'N/A') + ' (n=' + (cell.matching?.count ?? 0) + ', missing=' + cell.matchingMissing + ')'">
+                          {{ cell.delta === null ? 'N/A' : (cell.delta > 0 ? '+' : '') + (cell.delta | number:'1.1-2') }}
+                        </td>
+                      }
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </article>
+        }
+      </section>
+      <h3>Distributions</h3>
+    }
     @for (group of groups(); track group.key) {
       <section class="variant-group">
         <h3>{{ group.label }}</h3>
@@ -23,7 +60,7 @@
                     <span>{{ chart.min | number:'1.0-2' }}</span>
                   </div>
                   <div class="repositories">
-                    @for (repo of chart.repositories; track repo.name) {
+                    @for (repo of chart.sourceRepositories; track repo.name) {
                       <div class="repository">
                         <div class="plot">
                           <span class="zero-line" [style.bottom.%]="position(chart, 0)"></span>
@@ -33,7 +70,7 @@
                                 <span class="bar" [class]="item.key"
                                   [style.bottom.%]="position(chart, d.median < 0 ? d.median : 0)"
                                   [style.height.%]="position(chart, d.median < 0 ? 0 : d.median) - position(chart, d.median < 0 ? d.median : 0)"
-                                  [attr.title]="item.label + ': median ' + d.median + ', min ' + d.min + ', max ' + d.max + ', n=' + d.count"></span>
+                                  [attr.title]="item.label + ': median ' + d.median + ', min ' + d.min + ', max ' + d.max + ', n=' + d.count + ', missing=' + item.missing"></span>
                                 <span class="whisker"
                                   [style.bottom.%]="position(chart, d.min)"
                                   [style.height.%]="position(chart, d.max) - position(chart, d.min)"></span>
@@ -51,36 +88,12 @@
                   </div>
                 </div>
               </div>
-              <details>
-                <summary>Values and sample counts</summary>
-                <div class="table-scroll">
-                  <table>
-                    <thead><tr><th>Repository</th><th>Series</th><th>Min</th><th>Median</th><th>Max</th><th>n</th><th>Missing values</th></tr></thead>
-                    <tbody>
-                      @for (repo of chart.repositories; track repo.name) {
-                        @for (item of repo.series; track item.key) {
-                          <tr>
-                            <th scope="row">{{ repo.name }}</th><td>{{ item.label }}</td>
-                            @if (item.distribution; as d) {
-                              <td>{{ d.min | number:'1.0-2' }}</td><td>{{ d.median | number:'1.0-2' }}</td><td>{{ d.max | number:'1.0-2' }}</td><td>{{ d.count }}</td>
-                            } @else {
-                              <td>N/A</td><td>N/A</td><td>N/A</td><td>0</td>
-                            }
-                            <td>{{ item.missing }}</td>
-                          </tr>
-                        }
-                      }
-                    </tbody>
-                  </table>
-                </div>
-              </details>
             </article>
           }
         </div>
       </section>
     } @empty {
-      <p>No GFSM, DFG, Inductive Miner, Split Miner or All configurations for the selected filters.</p>
+      <p role="status">{{ only() ? 'No behavioral-only configurations for the selected filters.' : 'No GFSM, DFG, Inductive Miner, Split Miner or All configurations for the selected filters.' }}</p>
     }
   }
-  <p>× and N/A indicate no available values. Missing or non-numeric metrics are excluded from the statistics and counted in the table.</p>
 </section>

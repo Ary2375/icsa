@@ -1,0 +1,4 @@
+:host { display: block; min-width: 0; color: var(--color-ink); }
+h2 { font-size: 1.15rem; }
+p { color: var(--color-body); font-size: 0.85rem; }
+.radar-canvas { position: relative; width: 100%; height: clamp(400px, 60vw, 650px); }

@@ -9,14 +9,14 @@ p { color: var(--color-body); font-size: 0.82rem; }
 .ground { background: var(--color-positive); }
 .variant-group { margin-top: 1.5rem; }
 .charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr)); gap: 1rem; }
-.chart { min-width: 0; padding: 1rem; border: 1px solid var(--color-border); background: var(--color-surface); border-radius: 4px; }
+.chart { min-width: 0; padding: 0.75rem; border: 1px solid var(--color-border); background: var(--color-surface); border-radius: 4px; }
 h3, h4 { margin: 0 0 0.75rem; }
 .plot-scroll, .table-scroll { overflow-x: auto; }
-.plot-layout { display: flex; min-width: 580px; padding-top: 0.5rem; }
-.axis { height: 200px; min-width: 3rem; display: flex; flex-direction: column; justify-content: space-between; color: var(--color-body); font-size: 0.7rem; }
-.repositories { display: flex; flex: 1; }
-.repository { flex: 1; min-width: 120px; text-align: center; }
-.plot { position: relative; display: flex; align-items: stretch; justify-content: center; height: 200px; border-bottom: 1px solid var(--color-border); border-top: 1px solid var(--color-border); }
+.plot-layout { display: flex; min-width: 0; padding-top: 0.5rem; }
+.axis { height: 160px; flex-shrink: 0; padding-right: 0.35rem; display: flex; flex-direction: column; justify-content: space-between; color: var(--color-body); font-size: 0.65rem; }
+.repositories { display: flex; flex: 1; min-width: 0; }
+.repository { flex: 1 1 0; min-width: 0; text-align: center; }
+.plot { position: relative; display: flex; align-items: stretch; justify-content: center; height: 160px; border-bottom: 1px solid var(--color-border); border-top: 1px solid var(--color-border); }
 .zero-line { position: absolute; width: 100%; border-top: 1px solid #9faab5; }
 .slot { position: relative; width: 22%; max-width: 28px; height: 100%; }
 .bar { position: absolute; width: 75%; left: 12.5%; min-height: 1px; }
@@ -24,7 +24,11 @@ h3, h4 { margin: 0 0 0.75rem; }
 .cap { position: absolute; left: 25%; width: 50%; border-top: 2px solid #17212b; transform: translateY(50%); }
 .missing { position: absolute; left: 50%; transform: translate(-50%, 50%); color: #5b6570; }
 .repo-label { margin-top: 0.4rem; overflow-wrap: anywhere; font-size: 0.7rem; }
-details { margin-top: 0.8rem; color: var(--color-body); font-size: 0.75rem; }
-summary { cursor: pointer; }
 table { border-collapse: collapse; width: 100%; margin-top: 0.5rem; }
 th, td { padding: 0.3rem; border-bottom: 1px solid var(--color-border); text-align: left; white-space: nowrap; }
+.only-heatmaps { margin: 1.5rem 0; }
+.only-heatmap { margin: 1rem 0; padding: 1rem; border: 1px solid var(--color-border); border-radius: 4px; background: var(--color-surface); }
+.only-heatmap td[style] { text-align: center; color: #17212b; font-variant-numeric: tabular-nums; min-width: 4rem; }
+.delta-scale { max-width: 32rem; }
+.scale-bar { height: 1.2rem; border: 1px solid var(--color-border); }
+.scale-labels { display: flex; justify-content: space-between; font-size: 0.75rem; }

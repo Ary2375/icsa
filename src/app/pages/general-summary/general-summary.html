@@ -2,7 +2,7 @@
   <header class="page-heading">
     <p class="eyebrow">Evaluation</p>
     <h1 id="summary-title">General summary</h1>
-    <p class="intro-copy">Compare metric distributions across repositories, behavioral-model configurations and reference methods.</p>
+    <p class="intro-copy">Metric distributions across repositories, behavioral-model configurations and reference methods.</p>
   </header>
 
   <section class="layout" aria-labelledby="summary-title">
@@ -12,11 +12,40 @@
       [(selectedMetrics)]="selectedMetrics">
     </app-filters>
     <main>
-      <app-general-summary-view
-        [results]="filteredResults()"
-        [caseStudies]="caseStudies()"
-        [metrics]="selectedMetrics()">
-      </app-general-summary-view>
+      <div class="view-switch" role="group" aria-label="Summary view">
+        <button type="button" [attr.aria-pressed]="viewMode() === 'distribution'" (click)="viewMode.set('distribution')">Distributions</button>
+        <button type="button" [attr.aria-pressed]="viewMode() === 'heatmap'" (click)="viewMode.set('heatmap')">Heatmap</button>
+        <button type="button" [attr.aria-pressed]="viewMode() === 'radar'" (click)="viewMode.set('radar')">Radar summary</button>
+        <button type="button" [attr.aria-pressed]="viewMode() === 'only'" (click)="viewMode.set('only')">Only</button>
+      </div>
+      @if (viewMode() === 'distribution') {
+        <app-general-summary-view
+          [results]="filteredResults()"
+          [caseStudies]="caseStudies()"
+          [metrics]="selectedMetrics()">
+        </app-general-summary-view>
+      } @else if (viewMode() === 'only') {
+        <app-general-summary-view
+          [only]="true"
+          [results]="filteredResults()"
+          [caseStudies]="caseStudies()"
+          [metrics]="selectedMetrics()">
+        </app-general-summary-view>
+      } @else if (viewMode() === 'heatmap') {
+        <app-heatmap-view
+          [summary]="true"
+          [results]="results()"
+          [selectedConfigs]="selectedConfigs()"
+          [caseStudies]="caseStudies()"
+          [metrics]="selectedMetrics()">
+        </app-heatmap-view>
+      } @else {
+        <app-summary-radar-view
+          [results]="filteredResults()"
+          [caseStudies]="caseStudies()"
+          [metrics]="selectedMetrics()">
+        </app-summary-radar-view>
+      }
     </main>
   </section>
 </div>

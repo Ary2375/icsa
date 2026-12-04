@@ -1,0 +1,29 @@
+<section aria-label="Only coverage scatter plot">
+  <h3>Coverage</h3>
+  @if (!metrics().length) {
+    <p role="status">Select at least one metric.</p>
+  } @else {
+    <label>Metric
+      <select #selection [value]="metric()" (change)="selectedMetric.set(selection.value)">
+        @for (item of metrics(); track item) {
+          <option [value]="item">{{ item }}</option>
+        }
+      </select>
+    </label>
+    @if (pointCount()) {
+      <div class="scatter-canvas">
+        <canvas #canvas role="img" [attr.aria-label]="'Only entity coverage (%) and ' + metric() + ' repository medians'"></canvas>
+      </div>
+      <ul class="repository-legend" aria-label="Repository symbols">
+        @for (repository of repositories(); track repository.name) {
+          <li><span aria-hidden="true">{{ repository.symbol }}</span>{{ repository.name }}</li>
+        }
+      </ul>
+    } @else {
+      <p role="status">No Only configurations with both coverage and metric data.</p>
+    }
+    @if (missingCount() && pointCount()) {
+      <p role="status">{{ missingCount() }} model/repository combinations have unavailable coverage or metric medians (N/A).</p>
+    }
+  }
+</section>

@@ -15,6 +15,15 @@ export function compareChunks(a: string, b: string): number {
   return parseInt(a, 10) - parseInt(b, 10) || a.localeCompare(b);
 }
 
+export function deltaColor(delta: number | null): string {
+  if (delta === null) return '#e8ebee';
+  const strength = Math.pow(Math.min(Math.abs(delta) / 100, 1), 0.25);
+  const lightness = 97 - strength * 40;
+  return delta < 0
+    ? `hsl(28, ${100 * strength}%, ${lightness}%)`
+    : `hsl(211, ${100 * strength}%, ${lightness}%)`;
+}
+
 export type StrategyFamily = 'ai' | 'concat';
 
 export function strategyFamily(kind: string): StrategyFamily {

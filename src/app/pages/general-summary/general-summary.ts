@@ -1,11 +1,13 @@
 import { Component, computed, OnInit, signal } from '@angular/core';
 import { Filters } from '../../components/filters/filters';
 import { GeneralSummaryView } from '../../components/general-summary-view/general-summary-view';
+import { HeatmapView } from '../../components/heatmap-view/heatmap-view';
+import { SummaryRadarView } from '../../components/summary-radar-view/summary-radar-view';
 import { Metric, METRICS, Result } from '../../models/result.model';
 import { ResultsService } from '../../services/results/results';
 
 @Component({
-  imports: [Filters, GeneralSummaryView],
+  imports: [Filters, GeneralSummaryView, HeatmapView, SummaryRadarView],
   selector: 'app-general-summary',
   templateUrl: './general-summary.html',
   styleUrl: './general-summary.scss',
@@ -14,6 +16,7 @@ export class GeneralSummary implements OnInit {
   readonly results = signal<Result[]>([]);
   readonly selectedConfigs = signal<string[]>([]);
   readonly selectedMetrics = signal<Metric[]>([...METRICS]);
+  readonly viewMode = signal<'distribution' | 'heatmap' | 'radar' | 'only'>('distribution');
   readonly caseStudies = computed(() => [...new Set(this.results().map(result => result.caseStudy))]);
   readonly filteredResults = computed(() => {
     const configs = new Set(this.selectedConfigs());

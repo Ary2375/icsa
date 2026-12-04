@@ -1,0 +1,19 @@
+<section aria-label="Radar summary across repositories">
+  <h2>Radar summary across repositories</h2>
+  @if (!metrics().length) {
+    <p role="status">Select at least one metric.</p>
+  } @else if (!series().length) {
+    <p role="status">No matching baseline or behavioral configurations for the selected filters.</p>
+  } @else {
+    @if (missingCells()) {
+      <p role="status">{{ missingCells() }} series/metric combinations have unavailable repository medians. Missing aggregates appear as gaps (N/A).</p>
+    }
+    @if (metrics().length >= 3) {
+      <div class="radar-canvas">
+        <canvas #canvas role="img" aria-label="Median of repository medians for baseline, GFSM, DFG, Inductive Miner, Split Miner and All across selected metrics."></canvas>
+      </div>
+    } @else {
+      <p role="status">Select at least three metrics to display the radar.</p>
+    }
+  }
+</section>

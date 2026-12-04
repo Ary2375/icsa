@@ -1,17 +1,17 @@
 <section aria-label="Changes from reference">
-  <h2>Changes from reference</h2>
+  <h2>{{ summary() ? 'Differences between medians by repository' : 'Changes from reference' }}</h2>
   <label class="comparison-control">
     Compare with
     <select #comparison [value]="comparisonKey()" (change)="comparisonKey.set(comparison.value)">
-      <option value="baseline">Matching baseline</option>
+      <option value="baseline">{{ summary() ? 'Baseline median' : 'Matching baseline' }}</option>
       @for (option of comparisonOptions(); track option.value) {
         <option [value]="option.value">{{ option.label }}</option>
       }
     </select>
   </label>
-  @if (comparisonKey() === 'baseline') {
+  @if (!summary() && comparisonKey() === 'baseline') {
     <p>Each value is the result minus the standard baseline for the same repository, LLM, chunk and aggregation. Color shows numerical direction, not improvement.</p>
-  } @else {
+  } @else if (!summary()) {
     <p>Each value is the result minus {{ comparisonLabel() }} for the selected repository. Color shows numerical direction, not improvement.</p>
     @if (caseStudy() && !selectedReference()) {
       <p role="status">{{ comparisonLabel() }} is not available for {{ caseStudy() }}. Comparison deltas are not shown.</p>
@@ -20,10 +20,45 @@
   <div class="scale" aria-label="Color scale from minus 100 or lower in orange, through zero, to plus 100 or higher in blue">
     <div class="scale-bar" [style.background]="scaleGradient" aria-hidden="true"></div>
     <div class="scale-labels" aria-hidden="true"><span>Negative</span><span>No change</span><span>Positive</span></div>
-    <p><span class="swatch missing" aria-hidden="true"></span> N/A. Values beyond the scale are capped in color only.</p>
+    <p><span class="swatch missing" aria-hidden="true"></span> N/A@if (!summary()) { . Values beyond the scale are capped in color only. }</p>
   </div>
   @if (!metrics().length) {
     <p>Select at least one metric.</p>
+  } @else if (summary()) {
+    @for (chart of summaryCharts(); track chart.caseStudy) {
+      <article class="chart">
+        <h3>{{ chart.caseStudy }}</h3>
+        @if (comparisonKey() !== 'baseline' && !chart.referenceAvailable) {
+          <p role="status">{{ comparisonLabel() }} is not available for {{ chart.caseStudy }}. Comparison deltas are not shown.</p>
+        }
+        @if (chart.rows.length) {
+          <div class="table-scroll" tabindex="0" role="region" [attr.aria-label]="chart.caseStudy + ' median heatmap'">
+            <table>
+              <thead>
+                <tr><th scope="col">Configuration</th>@for (metric of metrics(); track metric) { <th scope="col">{{ metric }}</th> }</tr>
+              </thead>
+              <tbody>
+                @for (row of chart.rows; track row.key) {
+                  <tr>
+                    <th scope="row">{{ row.label }}</th>
+                    @for (cell of row.cells; track cell.metric) {
+                      <td [style.background-color]="color(cell.delta)"
+                        [attr.title]="'Variant median: ' + (cell.median === null ? 'N/A' : (cell.median | number:'1.1-2')) + ' (n=' + cell.count + '); reference median: ' + (cell.referenceMedian === null ? 'N/A' : (cell.referenceMedian | number:'1.1-2')) + ' (n=' + cell.referenceCount + ')'">
+                        @if (cell.delta === null) { N/A } @else { {{ cell.delta > 0 ? '+' : '' }}{{ cell.delta | number:'1.1-1' }} }
+                      </td>
+                    }
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        } @else {
+          <p>No matching LLM configurations for the selected filters.</p>
+        }
+      </article>
+    } @empty {
+      <p>No repositories available.</p>
+    }
   } @else {
     @for (chart of chunks(); track chart.chunk) {
       <article class="chart">
@@ -58,5 +93,7 @@
       <p>No matching LLM configurations for the selected filters.</p>
     }
   }
-  <p class="note">N/A means the result, the selected reference, or the metric is unavailable. Comparison references remain available even when excluded by the filters.</p>
+  @if (!summary()) {
+    <p class="note">N/A means the result, the selected reference, or the metric is unavailable. Comparison references remain available even when excluded by the filters.</p>
+  }
 </section>

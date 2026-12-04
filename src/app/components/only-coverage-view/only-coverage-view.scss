@@ -1,0 +1,8 @@
+:host { display: block; min-width: 0; margin: 1.5rem 0; }
+section { min-width: 0; padding: 1rem; border: 1px solid var(--color-border); border-radius: 4px; background: var(--color-surface); }
+h3 { margin: 0 0 0.75rem; }
+label, p { color: var(--color-body); font-size: 0.85rem; }
+select { margin-left: 0.5rem; padding: 0.3rem; max-width: 100%; font: inherit; }
+.scatter-canvas { position: relative; width: 100%; height: clamp(300px, 45vw, 460px); }
+.repository-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem 1rem; padding: 0; list-style: none; font-size: 0.8rem; }
+.repository-legend li { display: flex; align-items: center; gap: 0.35rem; }
